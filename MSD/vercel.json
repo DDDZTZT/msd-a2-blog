@@ -1,0 +1,8 @@
+{
+    "buildCommand": "pip install -r requirements.txt",
+    "startCommand": "gunicorn run:app",
+    "outputDirectory": ".",
+    "env": {
+        "PYTHON_VERSION": "3.8"  # 匹配本地Python版本
+    }
+}

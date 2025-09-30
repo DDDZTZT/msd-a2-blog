@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>博客列表 - 个人博客系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="header">
+        <h1>我的个人博客</h1>
+        <a href="{{ url_for('main.create') }}">创建新博客</a>
+    </div>
+    <div class="post-list" id="postList">
+        <!-- 博客列表由JavaScript动态加载 -->
+        <p>加载中...</p>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // 页面加载时获取所有博客
+        document.addEventListener('DOMContentLoaded', async () => {
+            const postList = document.getElementById('postList');
+            try {
+                const response = await fetch('/api/posts');
+                if (!response.ok) throw new Error('加载失败');
+                const posts = await response.json();
+                if (posts.length === 0) {
+                    postList.innerHTML = '<p>暂无博客，点击"创建新博客"添加第一篇吧！</p>';
+                    return;
+                }
+                // 渲染博客列表
+                postList.innerHTML = posts.map(post => `
+                    <div class="post-item">
+                        <h3>${post.title}</h3>
+                        <div class="post-time">${post.create_time}</div>
+                        <div class="post-content">${post.content}</div>
+                    </div>
+                `).join('');
+            } catch (error) {
+                postList.innerHTML = `<p class="error">${error.message}，请刷新页面重试</p>`;
+            }
+        });
+    </script>
+</body>
+</html>

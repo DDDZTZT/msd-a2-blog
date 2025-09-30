@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>创建博客 - 个人博客系统</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="header">
+        <h1>创建新博客</h1>
+        <a href="{{ url_for('main.index') }}">返回博客列表</a>
+    </div>
+    <div class="form-container">
+        <form id="createPostForm">
+            <div class="form-group">
+                <label for="title">博客标题</label>
+                <input type="text" id="title" name="title" required placeholder="请输入标题">
+            </div>
+            <div class="form-group">
+                <label for="content">博客内容</label>
+                <textarea id="content" name="content" required placeholder="请输入内容"></textarea>
+            </div>
+            <button type="submit" class="btn-submit">提交博客</button>
+        </form>
+        <div class="message" id="message"></div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    <script>
+        // 表单提交逻辑
+        document.getElementById('createPostForm').addEventListener('submit', async (e) => {
+            e.preventDefault(); // 阻止默认提交
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+            const messageEl = document.getElementById('message');
+
+            try {
+                const response = await fetch('/api/posts/create', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, content })
+                });
+                const data = await response.json();
+                if (!response.ok) throw new Error(data.error || '提交失败');
+                // 显示成功消息并清空表单
+                messageEl.className = 'message success';
+                messageEl.textContent = data.message;
+                document.getElementById('createPostForm').reset();
+                // 3秒后返回列表页
+                setTimeout(() => window.location.href = '{{ url_for("main.index") }}', 3000);
+            } catch (error) {
+                // 显示错误消息
+                messageEl.className = 'message error';
+                messageEl.textContent = error.message;
+            }
+        });
+    </script>
+</body>
+</html>
